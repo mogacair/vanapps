@@ -30,7 +30,6 @@
       padding: 36px 20px 60px;
     }
 
-    /* Header */
     header {
       text-align: center;
       max-width: 640px;
@@ -49,7 +48,6 @@
       color: var(--muted-color);
     }
 
-    /* Baris Filter Kategori (Nama Folder) */
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
@@ -93,7 +91,6 @@
       font-weight: 500;
     }
 
-    /* Section Header Per Folder */
     .folder-section {
       max-width: 1320px;
       margin: 0 auto 44px auto;
@@ -119,7 +116,6 @@
       color: var(--muted-color);
     }
 
-    /* Tata Letak Masonry Ala Pinterest */
     .masonry-grid {
       column-count: 4;
       column-gap: var(--gap);
@@ -133,7 +129,6 @@
       .masonry-grid { column-count: 2; column-gap: 12px; }
     }
 
-    /* Kartu Foto */
     .pin-item {
       break-inside: avoid;
       margin-bottom: var(--gap);
@@ -144,6 +139,10 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
       cursor: zoom-in;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .pin-item.is-video {
+      cursor: pointer;
     }
 
     @media (max-width: 768px) {
@@ -167,7 +166,33 @@
       filter: brightness(0.95);
     }
 
-    /* Overlay Nama Folder & Judul */
+    /* Indikator Play di Tengah Kartu Video */
+    .video-play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(18, 18, 18, 0.72);
+      backdrop-filter: blur(6px);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      padding-left: 3px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .pin-item.is-video:hover .video-play-icon {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: rgba(18, 18, 18, 0.88);
+    }
+
     .pin-overlay {
       position: absolute;
       inset: 0;
@@ -184,8 +209,14 @@
       opacity: 1;
     }
 
+    .pin-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
     .pin-badge {
-      align-self: flex-start;
       background: rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(6px);
       color: #fff;
@@ -193,9 +224,12 @@
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 6px;
-      margin-bottom: 4px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
+    }
+
+    .pin-badge.video-tag {
+      background: rgba(239, 68, 68, 0.85);
     }
 
     .pin-title {
@@ -207,7 +241,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Loader */
     #loader {
       text-align: center;
       padding: 60px 0;
@@ -215,7 +248,6 @@
       font-size: 0.95rem;
     }
 
-    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -234,7 +266,6 @@
       display: flex;
     }
 
-    /* Baris Tombol Atas Lightbox */
     .lightbox-topbar {
       width: 100%;
       max-width: 1320px;
@@ -296,6 +327,15 @@
       object-fit: contain;
     }
 
+    .lightbox iframe {
+      width: min(92vw, 960px);
+      height: min(74vh, 540px);
+      border: none;
+      border-radius: 12px;
+      background: #000000;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+
     .lightbox-caption {
       margin-top: 14px;
       color: #f4f4f5;
@@ -314,14 +354,13 @@
 
   <header>
     <h1>Galeri VanMay</h1>
-    <p>Koleksi momen terkelompok berdasarkan album</p>
+    <p>Koleksi foto & video terkelompok berdasarkan album</p>
   </header>
 
   <div class="filter-bar" id="filter-bar"></div>
-  <div id="loader">Memuat album dan foto...</div>
+  <div id="loader">Memuat album dan media...</div>
   <div id="gallery-container"></div>
 
-  <!-- Lightbox Preview -->
   <div class="lightbox" id="lightbox" onclick="handleBackdropClick(event)">
     <div class="lightbox-topbar" onclick="event.stopPropagation()">
       <a id="lightbox-download" class="lightbox-btn" href="#" download>
@@ -333,7 +372,8 @@
     </div>
 
     <div class="lightbox-stage">
-      <img id="lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="Preview" style="display: none;" onclick="event.stopPropagation()">
+      <iframe id="lightbox-video" src="" allow="autoplay; encrypted-media" allowfullscreen style="display: none;" onclick="event.stopPropagation()"></iframe>
       <div class="lightbox-caption" id="lightbox-caption" onclick="event.stopPropagation()"></div>
     </div>
   </div>
@@ -349,6 +389,7 @@
     const loader = document.getElementById('loader');
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxVideo = document.getElementById('lightbox-video');
     const lightboxCaption = document.getElementById('lightbox-caption');
     const lightboxDownload = document.getElementById('lightbox-download');
 
@@ -358,7 +399,7 @@
         const data = await response.json();
 
         if (!Array.isArray(data) || data.length === 0) {
-          loader.innerText = 'Tidak ada subfolder atau foto ditemukan.';
+          loader.innerText = 'Tidak ada subfolder atau media ditemukan.';
           return;
         }
 
@@ -375,9 +416,9 @@
 
     function renderFilters() {
       filterBar.innerHTML = '';
-      const totalPhotos = allAlbums.reduce((sum, album) => sum + album.photos.length, 0);
+      const totalItems = allAlbums.reduce((sum, album) => sum + album.photos.length, 0);
 
-      const allBtn = createFilterButton('ALL', 'Semua', totalPhotos);
+      const allBtn = createFilterButton('ALL', 'Semua', totalItems);
       filterBar.appendChild(allBtn);
 
       allAlbums.forEach(album => {
@@ -414,32 +455,40 @@
         header.className = 'folder-header';
         header.innerHTML = `
           <h2>${album.folder}</h2>
-          <span>${album.photos.length} foto</span>
+          <span>${album.photos.length} item</span>
         `;
         section.appendChild(header);
 
         const grid = document.createElement('div');
         grid.className = 'masonry-grid';
 
-        album.photos.forEach(photo => {
-          const thumbUrl = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w800`;
-          const fullUrl = `https://lh3.googleusercontent.com/d/${photo.id}`;
-          const downloadUrl = `https://drive.google.com/uc?export=download&id=${photo.id}`;
-          const cleanName = photo.name.replace(/\.[^/.]+$/, "");
+        album.photos.forEach(item => {
+          const isVideo = item.type === 'video';
+          const thumbUrl = `https://drive.google.com/thumbnail?id=${item.id}&sz=w800`;
+          const fullUrl = isVideo
+            ? `https://drive.google.com/file/d/${item.id}/preview`
+            : `https://lh3.googleusercontent.com/d/${item.id}`;
+          const downloadUrl = `https://drive.google.com/uc?export=download&id=${item.id}`;
+          const cleanName = item.name.replace(/\.[^/.]+$/, "");
 
           const card = document.createElement('div');
-          card.className = 'pin-item';
+          card.className = 'pin-item' + (isVideo ? ' is-video' : '');
           card.onclick = () => openLightbox({
+            isVideo: isVideo,
             src: fullUrl,
             downloadHref: downloadUrl,
-            filename: photo.name,
+            filename: item.name,
             caption: `${album.folder} — ${cleanName}`
           });
 
           card.innerHTML = `
             <img src="${thumbUrl}" alt="${cleanName}" loading="lazy">
+            ${isVideo ? '<div class="video-play-icon">&#9654;</div>' : ''}
             <div class="pin-overlay">
-              <span class="pin-badge">${album.folder}</span>
+              <div class="pin-badges">
+                <span class="pin-badge">${album.folder}</span>
+                ${isVideo ? '<span class="pin-badge video-tag">Video</span>' : ''}
+              </div>
               <span class="pin-title">${cleanName}</span>
             </div>
           `;
@@ -451,11 +500,23 @@
       });
     }
 
-    function openLightbox({ src, downloadHref, filename, caption }) {
-      lightboxImg.src = src;
+    function openLightbox({ isVideo, src, downloadHref, filename, caption }) {
       lightboxDownload.href = downloadHref;
-      lightboxDownload.setAttribute('download', filename || 'foto.jpg');
+      lightboxDownload.setAttribute('download', filename || (isVideo ? 'video.mp4' : 'foto.jpg'));
       lightboxCaption.innerText = caption;
+
+      if (isVideo) {
+        lightboxImg.style.display = 'none';
+        lightboxImg.src = '';
+        lightboxVideo.style.display = 'block';
+        lightboxVideo.src = src;
+      } else {
+        lightboxVideo.style.display = 'none';
+        lightboxVideo.src = '';
+        lightboxImg.style.display = 'block';
+        lightboxImg.src = src;
+      }
+
       lightbox.classList.add('active');
     }
 
@@ -468,6 +529,9 @@
     function closeLightbox() {
       lightbox.classList.remove('active');
       lightboxImg.src = '';
+      lightboxImg.style.display = 'none';
+      lightboxVideo.src = '';
+      lightboxVideo.style.display = 'none';
       lightboxDownload.href = '#';
     }
 
