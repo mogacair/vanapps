@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Visual Moodboard & Galeri</title>
+  <title>Galeri</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -219,15 +219,14 @@
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(18, 18, 18, 0.9);
+      background: rgba(18, 18, 18, 0.92);
       backdrop-filter: blur(10px);
       display: none;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
       z-index: 1000;
-      padding: 24px;
-      cursor: zoom-out;
+      padding: 20px 24px 28px;
       animation: fadeIn 0.2s ease;
     }
 
@@ -235,11 +234,65 @@
       display: flex;
     }
 
+    /* Baris Tombol Atas Lightbox */
+    .lightbox-topbar {
+      width: 100%;
+      max-width: 1320px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      z-index: 1010;
+    }
+
+    .lightbox-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .lightbox-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .lightbox-close-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      justify-content: center;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 12px 0;
+      overflow: hidden;
+    }
+
     .lightbox img {
       max-width: 92vw;
-      max-height: 82vh;
+      max-height: 78vh;
       border-radius: 12px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
       object-fit: contain;
     }
 
@@ -260,7 +313,7 @@
 <body>
 
   <header>
-    <h1>Visual Moodboard</h1>
+    <h1>Galeri VanMay</h1>
     <p>Koleksi momen terkelompok berdasarkan album</p>
   </header>
 
@@ -269,9 +322,20 @@
   <div id="gallery-container"></div>
 
   <!-- Lightbox Preview -->
-  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <img id="lightbox-img" src="" alt="Preview">
-    <div class="lightbox-caption" id="lightbox-caption"></div>
+  <div class="lightbox" id="lightbox" onclick="handleBackdropClick(event)">
+    <div class="lightbox-topbar" onclick="event.stopPropagation()">
+      <a id="lightbox-download" class="lightbox-btn" href="#" download>
+        <span>&#8595;</span> Unduh
+      </a>
+      <button type="button" class="lightbox-btn lightbox-close-btn" onclick="closeLightbox()" aria-label="Tutup">
+        &times;
+      </button>
+    </div>
+
+    <div class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()">
+      <div class="lightbox-caption" id="lightbox-caption" onclick="event.stopPropagation()"></div>
+    </div>
   </div>
 
   <script>
@@ -286,6 +350,7 @@
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxDownload = document.getElementById('lightbox-download');
 
     async function initGallery() {
       try {
@@ -358,12 +423,18 @@
 
         album.photos.forEach(photo => {
           const thumbUrl = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w800`;
-          const fullUrl = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w1600`;
+          const fullUrl = `https://lh3.googleusercontent.com/d/${photo.id}`;
+          const downloadUrl = `https://drive.google.com/uc?export=download&id=${photo.id}`;
           const cleanName = photo.name.replace(/\.[^/.]+$/, "");
 
           const card = document.createElement('div');
           card.className = 'pin-item';
-          card.onclick = () => openLightbox(fullUrl, `${album.folder} — ${cleanName}`);
+          card.onclick = () => openLightbox({
+            src: fullUrl,
+            downloadHref: downloadUrl,
+            filename: photo.name,
+            caption: `${album.folder} — ${cleanName}`
+          });
 
           card.innerHTML = `
             <img src="${thumbUrl}" alt="${cleanName}" loading="lazy">
@@ -380,15 +451,24 @@
       });
     }
 
-    function openLightbox(src, caption) {
+    function openLightbox({ src, downloadHref, filename, caption }) {
       lightboxImg.src = src;
+      lightboxDownload.href = downloadHref;
+      lightboxDownload.setAttribute('download', filename || 'foto.jpg');
       lightboxCaption.innerText = caption;
       lightbox.classList.add('active');
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target === lightbox || event.target.classList.contains('lightbox-stage')) {
+        closeLightbox();
+      }
     }
 
     function closeLightbox() {
       lightbox.classList.remove('active');
       lightboxImg.src = '';
+      lightboxDownload.href = '#';
     }
 
     document.addEventListener('keydown', (e) => {
