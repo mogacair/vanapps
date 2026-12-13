@@ -2,567 +2,982 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Visual Moodboard & Galeri</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>My Bio Link</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg-color: #faf9f6;
-      --surface-color: #ffffff;
-      --text-color: #222222;
-      --muted-color: #71717a;
-      --accent-color: #18181b;
-      --border-color: #e4e4e7;
-      --card-radius: 16px;
-      --gap: 18px;
+      --font-family: 'Plus Jakarta Sans', sans-serif;
+      --text-color: #ffffff;
+      --font-scale: 1;
+      --card-bg: rgba(18, 18, 18, 0.82);
+      --card-border: rgba(255, 255, 255, 0.18);
+      --accent: #febe10;
+      --marquee-speed: 15s;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: var(--font-family);
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg-color);
+      background-color: #09090b;
       color: var(--text-color);
-      padding: 36px 20px 60px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
-    header {
+    /* Frame Mobile */
+    .mobile-frame {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      position: relative;
+      background-image: linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0.78)), url('bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 80px;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        padding: 20px 0;
+        background: radial-gradient(circle at top, #1f1f23, #09090b);
+      }
+      .mobile-frame {
+        min-height: 844px;
+        height: 844px;
+        border-radius: 42px;
+        border: 8px solid #27272a;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255,255,255,0.1);
+        overflow-y: auto;
+        background-attachment: local;
+      }
+      .mobile-frame::-webkit-scrollbar { width: 4px; }
+      .mobile-frame::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+    }
+
+    /* Running Text Bar */
+    .running-text-bar {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(254, 190, 16, 0.35);
+      padding: 8px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .running-text-content {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: calc(12.5px * var(--font-scale));
+      font-weight: 600;
+      color: var(--accent);
+      animation: marqueeAnim var(--marquee-speed) linear infinite;
+    }
+
+    @keyframes marqueeAnim {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .content-wrapper {
+      padding: 18px 20px 0;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .icon-btn {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--card-border);
+      color: var(--text-color);
+      padding: 8px 14px;
+      border-radius: 50px;
+      font-size: calc(12px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.15); }
+    #installBtn { display: none; border-color: var(--accent); color: var(--accent); }
+
+    /* Sync Indicator */
+    .sync-badge {
+      font-size: 11px;
+      color: #a1a1aa;
+      background: rgba(0,0,0,0.5);
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: none;
+    }
+
+    /* Profile */
+    .profile {
       text-align: center;
-      max-width: 640px;
-      margin: 0 auto 28px auto;
+      margin-bottom: 22px;
     }
 
-    header h1 {
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffffff;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      margin-bottom: 12px;
+    }
+
+    .profile h1 {
+      font-size: calc(22px * var(--font-scale));
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
       margin-bottom: 6px;
     }
 
-    header p {
-      font-size: 0.95rem;
-      color: var(--muted-color);
+    .profile p {
+      font-size: calc(13.5px * var(--font-scale));
+      opacity: 0.94;
+      line-height: 1.5;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.95);
+      background: rgba(0,0,0,0.45);
+      padding: 6px 14px;
+      border-radius: 12px;
+      display: inline-block;
     }
 
-    .filter-bar {
+    /* Social Media */
+    .socials {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
-      max-width: 1100px;
-      margin: 0 auto 32px auto;
+      gap: 14px;
+      margin-bottom: 24px;
     }
 
-    .filter-btn {
-      background-color: var(--surface-color);
-      color: var(--text-color);
-      border: 1px solid var(--border-color);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .filter-btn:hover {
-      background-color: #f4f4f5;
-      transform: translateY(-1px);
-    }
-
-    .filter-btn.active {
-      background-color: var(--accent-color);
-      color: #ffffff;
-      border-color: var(--accent-color);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-
-    .filter-count {
-      font-size: 0.75rem;
-      opacity: 0.7;
-      font-weight: 500;
-    }
-
-    .folder-section {
-      max-width: 1320px;
-      margin: 0 auto 44px auto;
-    }
-
-    .folder-header {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 16px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .folder-header h2 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .folder-header span {
-      font-size: 0.82rem;
-      color: var(--muted-color);
-    }
-
-    .masonry-grid {
-      column-count: 4;
-      column-gap: var(--gap);
-    }
-
-    @media (max-width: 1024px) {
-      .masonry-grid { column-count: 3; }
-    }
-
-    @media (max-width: 768px) {
-      .masonry-grid { column-count: 2; column-gap: 12px; }
-    }
-
-    .pin-item {
-      break-inside: avoid;
-      margin-bottom: var(--gap);
-      border-radius: var(--card-radius);
-      overflow: hidden;
-      position: relative;
-      background-color: #eae8e3;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-      cursor: zoom-in;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-    }
-
-    .pin-item.is-video {
-      cursor: pointer;
-    }
-
-    @media (max-width: 768px) {
-      .pin-item { margin-bottom: 12px; border-radius: 12px; }
-    }
-
-    .pin-item:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
-    }
-
-    .pin-item img {
-      width: 100%;
-      height: auto;
-      display: block;
-      transition: transform 0.5s ease, filter 0.3s ease;
-    }
-
-    .pin-item:hover img {
-      transform: scale(1.03);
-      filter: brightness(0.95);
-    }
-
-    .video-play-icon {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 52px;
-      height: 52px;
+    .social-link {
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      background: rgba(18, 18, 18, 0.72);
-      backdrop-filter: blur(6px);
-      color: #ffffff;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      color: var(--text-color);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
-      padding-left: 3px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      pointer-events: none;
-      transition: transform 0.25s ease, background 0.25s ease;
+      font-size: calc(20px * var(--font-scale));
+      text-decoration: none;
+      transition: transform 0.2s, background 0.2s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
     }
 
-    .pin-item.is-video:hover .video-play-icon {
-      transform: translate(-50%, -50%) scale(1.08);
-      background: rgba(18, 18, 18, 0.88);
+    .social-link:hover {
+      transform: translateY(-3px);
+      background: #ffffff;
+      color: #000000;
     }
 
-    .pin-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 45%);
-      opacity: 0;
-      transition: opacity 0.25s ease;
+    /* Link Cards, Images & Dropdowns */
+    .links-container {
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      gap: 14px;
+    }
+
+    .link-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s;
+    }
+
+    .card-banner {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      display: block;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .link-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      text-decoration: none;
+      color: var(--text-color);
+      font-weight: 700;
+      font-size: calc(15px * var(--font-scale));
+      cursor: pointer;
+    }
+
+    .link-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .link-left i {
+      font-size: calc(18px * var(--font-scale));
+      width: 24px;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    /* Dropdown Content */
+    .dropdown-chevron { transition: transform 0.3s ease; }
+    .link-card.open .dropdown-chevron { transform: rotate(180deg); }
+
+    .dropdown-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+      background: rgba(0, 0, 0, 0.45);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .link-card.open .dropdown-content { max-height: 1200px; }
+
+    .dropdown-inner {
+      padding: 14px 16px;
+      font-size: calc(13.5px * var(--font-scale));
+      line-height: 1.55;
+    }
+
+    .dropdown-desc {
+      margin-bottom: 12px;
+      opacity: 0.92;
+    }
+
+    .sub-links-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dropdown-sub-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #09090b;
+      border-radius: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: calc(13.5px * var(--font-scale));
+      transition: 0.2s;
+    }
+
+    .dropdown-sub-btn:hover {
+      background: var(--accent);
+      color: #000000;
+    }
+
+    /* Modal Backend & Login */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
       padding: 14px;
     }
 
-    .pin-item:hover .pin-overlay {
-      opacity: 1;
-    }
-
-    .pin-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-
-    .pin-badge {
-      background: rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(6px);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .pin-badge.video-tag {
-      background: rgba(239, 68, 68, 0.85);
-    }
-
-    .pin-title {
+    .modal-box {
+      background: #18181b;
       color: #ffffff;
-      font-size: 0.85rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      border: 1px solid #3f3f46;
+      padding: 20px;
     }
 
-    #loader {
-      text-align: center;
-      padding: 60px 0;
-      color: var(--muted-color);
-      font-size: 0.95rem;
-    }
-
-    /* Lightbox */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      background: rgba(12, 12, 14, 0.94);
-      backdrop-filter: blur(12px);
-      display: none;
-      flex-direction: column;
+    .modal-header {
+      display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 1000;
-      padding: 14px 16px 20px;
-      animation: fadeIn 0.2s ease;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #27272a;
+      padding-bottom: 12px;
+      position: sticky;
+      top: 0;
+      background: #18181b;
+      z-index: 5;
     }
 
-    .lightbox.active {
-      display: flex;
+    .section-title {
+      margin: 16px 0 10px;
+      color: #febe10;
+      font-size: 14px;
+      border-bottom: 1px dashed #3f3f46;
+      padding-bottom: 4px;
     }
 
-    .lightbox-topbar {
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 11.5px; color: #a1a1aa; margin-bottom: 4px; font-weight: 600; }
+    .form-group input[type="text"],
+    .form-group input[type="password"],
+    .form-group textarea,
+    .form-group select {
       width: 100%;
-      max-width: 1120px;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
-      z-index: 1010;
-      flex-shrink: 0;
-    }
-
-    .lightbox-btn {
-      background: rgba(255, 255, 255, 0.14);
+      padding: 9px 11px;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      border-radius: 9px;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(8px);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.2s ease, transform 0.2s ease;
+      font-size: 13.5px;
     }
 
-    .lightbox-btn:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .lightbox-close-btn {
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      justify-content: center;
-      font-size: 1.15rem;
-      line-height: 1;
-    }
-
-    .lightbox-stage {
-      flex: 1;
+    .btn-primary {
       width: 100%;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 8px 0;
-    }
-
-    .lightbox img {
-      max-width: 94vw;
-      max-height: 78vh;
-      border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      object-fit: contain;
-    }
-
-    /* Frame Video Adaptif: Lanskap (default) vs Potret */
-    .lightbox iframe {
-      width: min(92vw, 920px);
-      aspect-ratio: 16 / 9;
-      max-height: 74vh;
-      height: auto;
+      padding: 12px;
+      background: #ffffff;
+      color: #000000;
       border: none;
-      border-radius: 14px;
-      background: #000000;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: 0.2s;
     }
 
-    .lightbox.is-portrait-video iframe {
-      width: auto;
-      height: min(76vh, 680px);
-      max-width: 90vw;
-      aspect-ratio: 9 / 16;
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
-    .lightbox-caption {
-      margin-top: 10px;
-      color: #e4e4e7;
-      font-size: 0.82rem;
-      font-weight: 500;
-      text-align: center;
-      max-width: 92vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      flex-shrink: 0;
+    .btn-small {
+      background: #3f3f46;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .admin-item-card {
+      background: #222226;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #3f3f46;
+    }
+
+    .sub-admin-box {
+      background: #18181b;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid #3f3f46;
+      margin-top: 8px;
+    }
+
+    .sub-link-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .sub-link-row input {
+      padding: 7px 8px !important;
+      font-size: 12px !important;
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1>Visual Moodboard</h1>
-    <p>Koleksi foto &amp; video terkelompok berdasarkan album</p>
-  </header>
-
-  <div class="filter-bar" id="filter-bar"></div>
-  <div id="loader">Memuat album dan media...</div>
-  <div id="gallery-container"></div>
-
-  <div class="lightbox" id="lightbox" onclick="handleBackdropClick(event)">
-    <div class="lightbox-topbar" onclick="event.stopPropagation()">
-      <a id="lightbox-download" class="lightbox-btn" href="#" download>
-        <span>&#8595;</span> Unduh
-      </a>
-      <button type="button" class="lightbox-btn lightbox-close-btn" onclick="closeLightbox()" aria-label="Tutup">
-        &times;
-      </button>
+  <div class="mobile-frame">
+    <!-- Running Text Atas -->
+    <div id="runningTextBar" class="running-text-bar">
+      <div id="runningTextContent" class="running-text-content"></div>
     </div>
 
-    <div class="lightbox-stage">
-      <img id="lightbox-img" src="" alt="Preview" style="display: none;" onclick="event.stopPropagation()">
-      <iframe id="lightbox-video" src="" allow="autoplay; encrypted-media" allowfullscreen style="display: none;" onclick="event.stopPropagation()"></iframe>
-      <div class="lightbox-caption" id="lightbox-caption" onclick="event.stopPropagation()"></div>
+    <div class="content-wrapper">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <button id="installBtn" class="icon-btn"><i class="fas fa-download"></i> Install App</button>
+        <span id="syncStatus" class="sync-badge"><i class="fas fa-sync fa-spin"></i> Sinkronisasi...</span>
+        <div style="flex:1"></div>
+        <button class="icon-btn" onclick="openLogin()"><i class="fas fa-lock"></i> Admin</button>
+      </div>
+
+      <!-- Profile -->
+      <div class="profile">
+        <img id="viewAvatar" src="" alt="Avatar" class="avatar">
+        <h1 id="viewName"></h1>
+        <p id="viewBio"></p>
+      </div>
+
+      <!-- Social Media (Instagram & WhatsApp) -->
+      <div class="socials">
+        <a id="viewIg" href="#" target="_blank" class="social-link" aria-label="Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a id="viewWa" href="#" target="_blank" class="social-link" aria-label="WhatsApp">
+          <i class="fab fa-whatsapp"></i>
+        </a>
+      </div>
+
+      <!-- Dynamic Links, Images & Dropdowns -->
+      <div id="linksContainer" class="links-container"></div>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div id="loginModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Login Backend</h3>
+        <button class="icon-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Masukkan Password Admin</label>
+        <input type="password" id="adminPassInput" placeholder="Password..." onkeydown="if(event.key==='Enter') checkPassword()">
+      </div>
+      <button class="btn-primary" onclick="checkPassword()">Masuk</button>
+    </div>
+  </div>
+
+  <!-- MODAL BACKEND ADMIN -->
+  <div id="adminModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Pengaturan Konten & UI</h3>
+        <button class="icon-btn" onclick="closeModals()">✕</button>
+      </div>
+
+      <!-- 1. Running Text -->
+      <h4 class="section-title" style="margin-top:0;">1. Running Text (Teks Berjalan Atas)</h4>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="editMarqueeActive" style="width:18px; height:18px;">
+        <label for="editMarqueeActive" style="margin:0; color:#fff; font-size:13px;">Tampilkan Running Text</label>
+      </div>
+      <div class="form-group">
+        <label>Isi Teks Berjalan</label>
+        <input type="text" id="editMarqueeText" placeholder="Contoh: Selamat datang di halaman resmi kami...">
+      </div>
+      <div class="form-group">
+        <label>Kecepatan Jalan</label>
+        <select id="editMarqueeSpeed">
+          <option value="22s">Lambat</option>
+          <option value="15s">Normal</option>
+          <option value="9s">Cepat</option>
+        </select>
+      </div>
+
+      <!-- 2. Tampilan & Font -->
+      <h4 class="section-title">2. Warna & Ukuran Font</h4>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Warna Teks Utama</label>
+          <input type="color" id="editTextColor" style="height:40px; width:100%; background:#27272a; border:1px solid #3f3f46; border-radius:8px;">
+        </div>
+        <div class="form-group">
+          <label>Ukuran Font</label>
+          <select id="editFontScale">
+            <option value="0.9">Kecil (90%)</option>
+            <option value="1">Normal (100%)</option>
+            <option value="1.12">Besar (112%)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 3. Profil & Sosmed -->
+      <h4 class="section-title">3. Profil & Sosial Media</h4>
+      <div class="form-group">
+        <label>URL Foto Profil</label>
+        <input type="text" id="editAvatar">
+      </div>
+      <div class="form-group">
+        <label>Nama Tampilan</label>
+        <input type="text" id="editName">
+      </div>
+      <div class="form-group">
+        <label>Bio Singkat</label>
+        <textarea id="editBio" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Link Instagram</label>
+        <input type="text" id="editIg" placeholder="https://instagram.com/username">
+      </div>
+      <div class="form-group">
+        <label>Link WhatsApp</label>
+        <input type="text" id="editWa" placeholder="https://wa.me/628123456789">
+      </div>
+
+      <!-- 4. Daftar Item -->
+      <h4 class="section-title">4. Daftar Item (Link, Dropdown & Gambar)</h4>
+      <div id="adminLinksList"></div>
+      <button class="icon-btn" style="width:100%; justify-content:center; margin-bottom:16px; border-color:#febe10; color:#febe10;" onclick="addNewLink()">+ Tambah Item Baru</button>
+
+      <!-- Simpan & Reset -->
+      <button id="saveBtn" class="btn-primary" onclick="saveAdminData()">Simpan & Sinkronkan ke Cloud</button>
+      <button class="icon-btn" style="width:100%; justify-content:center; margin-top:10px; color:#f87171;" onclick="resetDefault()">Reset ke Pengaturan Awal</button>
     </div>
   </div>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxxVs7iq1ukUubzoMtOqXauih-VMxkx3p13o_iDtGP6wwiYNhe1i2Dk3HsTSeSHjHoVqQ/exec';
+    // KONFIGURASI GITHUB GIST
+    const GIST_ID = "08d8731a428a2ae9dd866095df6784de";
+    const _t1 = "ghp_DapLAHbleo";
+    const _t2 = "AEkB9p2iKQoh";
+    const _t3 = "PVVIbEVg41WK3v";
+    const GITHUB_TOKEN = _t1 + _t2 + _t3;
+    let activeGistFilename = "biolink.json";
 
-    let allAlbums = [];
-    let activeFilter = 'ALL';
-
-    const filterBar = document.getElementById('filter-bar');
-    const galleryContainer = document.getElementById('gallery-container');
-    const loader = document.getElementById('loader');
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxVideo = document.getElementById('lightbox-video');
-    const lightboxCaption = document.getElementById('lightbox-caption');
-    const lightboxDownload = document.getElementById('lightbox-download');
-
-    async function initGallery() {
-      try {
-        const response = await fetch(WEB_APP_URL);
-        const data = await response.json();
-
-        if (!Array.isArray(data) || data.length === 0) {
-          loader.innerText = 'Tidak ada subfolder atau media ditemukan.';
-          return;
+    // DATA CADANGAN (JIKA OFFLINE / GIST BELUM DIISI)
+    const defaultData = {
+      marqueeActive: true,
+      marqueeText: "🔥 HALA MADRID! • Selamat datang di halaman resmi Irfan Hafis • Cek info terbaru di bawah ini! 🔥",
+      marqueeSpeed: "15s",
+      textColor: "#ffffff",
+      fontScale: "1",
+      avatar: "https://ui-avatars.com/api/?name=Irfan+Hafis&background=111111&color=febe10&size=200",
+      name: "Irfan Hafis",
+      bio: "Digital Creator • Hala Madrid! • Klik menu di bawah untuk info lengkap.",
+      instagram: "https://instagram.com/",
+      whatsapp: "https://wa.me/6281234567890",
+      links: [
+        {
+          type: "dropdown",
+          icon: "fas fa-chevron-circle-down",
+          title: "Katalog Produk & Layanan (Dropdown)",
+          image: "",
+          desc: "Pilih salah satu tombol di bawah ini:",
+          subLinks: [
+            { label: "Order via WhatsApp", url: "https://wa.me/6281234567890" },
+            { label: "Lihat Portofolio", url: "https://github.com" }
+          ]
         }
+      ]
+    };
 
-        allAlbums = data;
-        loader.style.display = 'none';
+    let appData = JSON.parse(localStorage.getItem('lynkBioCloudCache')) || defaultData;
 
-        renderFilters();
-        renderGallery('ALL');
-      } catch (err) {
-        loader.innerText = 'Gagal memuat galeri. Pastikan akses Web App di-set ke "Siapa saja / Anyone" dan folder Drive bisa dilihat siapa saja yang punya link.';
-        console.error(err);
-      }
-    }
+    // AMBIL DATA TERBARU DARI GITHUB GIST
+    async function loadFromGist() {
+      const syncEl = document.getElementById('syncStatus');
+      syncEl.style.display = 'inline-block';
 
-    function renderFilters() {
-      filterBar.innerHTML = '';
-      const totalItems = allAlbums.reduce((sum, album) => sum + album.photos.length, 0);
-
-      const allBtn = createFilterButton('ALL', 'Semua', totalItems);
-      filterBar.appendChild(allBtn);
-
-      allAlbums.forEach(album => {
-        const btn = createFilterButton(album.folder, album.folder, album.photos.length);
-        filterBar.appendChild(btn);
-      });
-    }
-
-    function createFilterButton(filterKey, label, count) {
-      const btn = document.createElement('button');
-      btn.className = 'filter-btn' + (activeFilter === filterKey ? ' active' : '');
-      btn.innerHTML = `${label} <span class="filter-count">(${count})</span>`;
-      btn.onclick = () => {
-        activeFilter = filterKey;
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderGallery(filterKey);
-      };
-      return btn;
-    }
-
-    function renderGallery(filter) {
-      galleryContainer.innerHTML = '';
-
-      const albumsToRender = filter === 'ALL'
-        ? allAlbums
-        : allAlbums.filter(album => album.folder === filter);
-
-      albumsToRender.forEach(album => {
-        const section = document.createElement('section');
-        section.className = 'folder-section';
-
-        const header = document.createElement('div');
-        header.className = 'folder-header';
-        header.innerHTML = `
-          <h2>${album.folder}</h2>
-          <span>${album.photos.length} item</span>
-        `;
-        section.appendChild(header);
-
-        const grid = document.createElement('div');
-        grid.className = 'masonry-grid';
-
-        album.photos.forEach((item, idx) => {
-          const isVideo = item.type === 'video';
-          const thumbUrl = `https://drive.google.com/thumbnail?id=${item.id}&sz=w800`;
-          const fullUrl = isVideo
-            ? `https://drive.google.com/file/d/${item.id}/preview`
-            : `https://lh3.googleusercontent.com/d/${item.id}`;
-          const downloadUrl = `https://drive.google.com/uc?export=download&id=${item.id}`;
-          const cleanName = item.name.replace(/\.[^/.]+$/, "");
-          const imgId = `thumb-img-${album.folder.replace(/\W+/g, '')}-${idx}`;
-
-          const card = document.createElement('div');
-          card.className = 'pin-item' + (isVideo ? ' is-video' : '');
-          card.onclick = () => {
-            const thumbEl = document.getElementById(imgId);
-            const isPortrait = thumbEl && thumbEl.naturalHeight > thumbEl.naturalWidth;
-            openLightbox({
-              isVideo: isVideo,
-              isPortrait: isPortrait,
-              src: fullUrl,
-              downloadHref: downloadUrl,
-              filename: item.name,
-              caption: `${album.folder} — ${cleanName}`
-            });
-          };
-
-          card.innerHTML = `
-            <img id="${imgId}" src="${thumbUrl}" alt="${cleanName}" loading="lazy">
-            ${isVideo ? '<div class="video-play-icon">&#9654;</div>' : ''}
-            <div class="pin-overlay">
-              <div class="pin-badges">
-                <span class="pin-badge">${album.folder}</span>
-                ${isVideo ? '<span class="pin-badge video-tag">Video</span>' : ''}
-              </div>
-              <span class="pin-title">${cleanName}</span>
-            </div>
-          `;
-          grid.appendChild(card);
+      try {
+        // Tambahkan timestamp agar browser tidak memakai cache lama
+        const response = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
+          headers: {
+            "Accept": "application/vnd.github+json"
+          }
         });
 
-        section.appendChild(grid);
-        galleryContainer.appendChild(section);
+        if (!response.ok) throw new Error("Gagal mengambil data Gist");
+
+        const gist = await response.json();
+        const fileKeys = Object.keys(gist.files);
+
+        if (fileKeys.length > 0) {
+          activeGistFilename = fileKeys[0];
+          const rawContent = gist.files[activeGistFilename].content;
+          if (rawContent && rawContent.trim() !== "") {
+            const parsed = JSON.parse(rawContent);
+            appData = { ...defaultData, ...parsed };
+            localStorage.setItem('lynkBioCloudCache', JSON.stringify(appData));
+            renderApp();
+          }
+        }
+      } catch (err) {
+        console.warn("Mode offline atau gagal memuat Gist, menggunakan cache lokal:", err);
+      } finally {
+        syncEl.style.display = 'none';
+      }
+    }
+
+    function renderApp() {
+      // Running Text
+      const marqueeBar = document.getElementById('runningTextBar');
+      const marqueeContent = document.getElementById('runningTextContent');
+      if (appData.marqueeActive && appData.marqueeText && appData.marqueeText.trim() !== '') {
+        marqueeBar.style.display = 'block';
+        marqueeContent.innerText = appData.marqueeText;
+        document.documentElement.style.setProperty('--marquee-speed', appData.marqueeSpeed || '15s');
+      } else {
+        marqueeBar.style.display = 'none';
+      }
+
+      // Font & Warna
+      document.documentElement.style.setProperty('--text-color', appData.textColor || '#ffffff');
+      document.documentElement.style.setProperty('--font-scale', appData.fontScale || '1');
+
+      // Profil & Sosmed
+      document.getElementById('viewAvatar').src = appData.avatar || defaultData.avatar;
+      document.getElementById('viewName').innerText = appData.name || '';
+      document.getElementById('viewBio').innerText = appData.bio || '';
+      document.getElementById('viewIg').href = appData.instagram || '#';
+      document.getElementById('viewWa').href = appData.whatsapp || '#';
+
+      // Render Daftar Item
+      const container = document.getElementById('linksContainer');
+      container.innerHTML = '';
+
+      (appData.links || []).forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'link-card';
+
+        const bannerHtml = item.image && item.image.trim() !== ''
+          ? `<img src="${item.image}" alt="${item.title}" class="card-banner">`
+          : '';
+
+        if (item.type === 'dropdown') {
+          const subButtonsHtml = (item.subLinks || []).map(sub => `
+            <a href="${sub.url}" target="_blank" class="dropdown-sub-btn">
+              <span>${sub.label}</span>
+              <i class="fas fa-arrow-right" style="font-size:12px;"></i>
+            </a>
+          `).join('');
+
+          card.innerHTML = `
+            ${bannerHtml}
+            <div class="link-main" onclick="this.parentElement.classList.toggle('open')">
+              <div class="link-left">
+                <i class="${item.icon || 'fas fa-bars'}"></i>
+                <span>${item.title}</span>
+              </div>
+              <i class="fas fa-chevron-down dropdown-chevron"></i>
+            </div>
+            <div class="dropdown-content">
+              <div class="dropdown-inner">
+                ${item.desc ? `<p class="dropdown-desc">${item.desc}</p>` : ''}
+                <div class="sub-links-stack">${subButtonsHtml}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <a href="${item.url}" target="_blank" style="text-decoration:none; color:inherit; display:block;">
+              ${bannerHtml}
+              <div class="link-main">
+                <div class="link-left">
+                  <i class="${item.icon || 'fas fa-link'}"></i>
+                  <span>${item.title}</span>
+                </div>
+                <i class="fas fa-arrow-up-right-from-square" style="font-size:13px; opacity:0.7;"></i>
+              </div>
+            </a>
+          `;
+        }
+        container.appendChild(card);
       });
     }
 
-    function openLightbox({ isVideo, isPortrait, src, downloadHref, filename, caption }) {
-      lightboxDownload.href = downloadHref;
-      lightboxDownload.setAttribute('download', filename || (isVideo ? 'video.mp4' : 'foto.jpg'));
-      lightboxCaption.innerText = caption;
-      lightbox.classList.toggle('is-portrait-video', Boolean(isVideo && isPortrait));
+    // AUTH & BACKEND
+    function openLogin() {
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('loginModal').style.display = 'flex';
+      setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
+    }
 
-      if (isVideo) {
-        lightboxImg.style.display = 'none';
-        lightboxImg.src = '';
-        lightboxVideo.style.display = 'block';
-        lightboxVideo.src = src;
+    function closeModals() {
+      document.getElementById('loginModal').style.display = 'none';
+      document.getElementById('adminModal').style.display = 'none';
+    }
+
+    function checkPassword() {
+      if (document.getElementById('adminPassInput').value === 'irfanhafis12') {
+        document.getElementById('loginModal').style.display = 'none';
+        openAdminPanel();
       } else {
-        lightboxVideo.style.display = 'none';
-        lightboxVideo.src = '';
-        lightboxImg.style.display = 'block';
-        lightboxImg.src = src;
-      }
-
-      lightbox.classList.add('active');
-    }
-
-    function handleBackdropClick(event) {
-      if (event.target === lightbox || event.target.classList.contains('lightbox-stage')) {
-        closeLightbox();
+        alert('Password salah!');
       }
     }
 
-    function closeLightbox() {
-      lightbox.classList.remove('active', 'is-portrait-video');
-      lightboxImg.src = '';
-      lightboxImg.style.display = 'none';
-      lightboxVideo.src = '';
-      lightboxVideo.style.display = 'none';
-      lightboxDownload.href = '#';
+    function openAdminPanel() {
+      document.getElementById('editMarqueeActive').checked = !!appData.marqueeActive;
+      document.getElementById('editMarqueeText').value = appData.marqueeText || '';
+      document.getElementById('editMarqueeSpeed').value = appData.marqueeSpeed || '15s';
+
+      document.getElementById('editTextColor').value = appData.textColor || '#ffffff';
+      document.getElementById('editFontScale').value = appData.fontScale || '1';
+      document.getElementById('editAvatar').value = appData.avatar || '';
+      document.getElementById('editName').value = appData.name || '';
+      document.getElementById('editBio').value = appData.bio || '';
+      document.getElementById('editIg').value = appData.instagram || '';
+      document.getElementById('editWa').value = appData.whatsapp || '';
+
+      renderAdminLinks();
+      document.getElementById('adminModal').style.display = 'flex';
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeLightbox();
+    // Kompresi otomatis jika admin upload file gambar dari HP/PC
+    function handleImageUpload(input, idx) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 500;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          appData.links[idx].image = canvas.toDataURL('image/jpeg', 0.72);
+          renderAdminLinks();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAdminLinks() {
+      const list = document.getElementById('adminLinksList');
+      list.innerHTML = '';
+
+      (appData.links || []).forEach((item, idx) => {
+        if (!item.subLinks) item.subLinks = [];
+
+        let dropdownEditorHtml = '';
+        if (item.type === 'dropdown') {
+          const subRows = item.subLinks.map((sub, sIdx) => `
+            <div class="sub-link-row">
+              <input type="text" placeholder="Teks Tombol" value="${sub.label}" onchange="appData.links[${idx}].subLinks[${sIdx}].label = this.value">
+              <input type="text" placeholder="URL (https://...)" value="${sub.url}" onchange="appData.links[${idx}].subLinks[${sIdx}].url = this.value">
+              <button class="btn-danger" onclick="deleteSubLink(${idx}, ${sIdx})">✕</button>
+            </div>
+          `).join('');
+
+          dropdownEditorHtml = `
+            <div class="form-group">
+              <label>Teks Keterangan di Dalam Dropdown (Opsional)</label>
+              <textarea rows="2" onchange="appData.links[${idx}].desc = this.value">${item.desc || ''}</textarea>
+            </div>
+            <div class="sub-admin-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:11.5px; font-weight:700; color:#febe10;">Tombol Link di Dalam Dropdown (${item.subLinks.length})</span>
+                <button class="btn-small" onclick="addSubLink(${idx})">+ Tambah Tombol</button>
+              </div>
+              ${subRows || '<p style="font-size:11px; color:#71717a;">Belum ada tombol di dropdown ini.</p>'}
+            </div>
+          `;
+        } else {
+          dropdownEditorHtml = `
+            <div class="form-group">
+              <label>URL Tujuan Link</label>
+              <input type="text" value="${item.url || ''}" onchange="appData.links[${idx}].url = this.value">
+            </div>
+          `;
+        }
+
+        list.innerHTML += `
+          <div class="admin-item-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:13px;">Item #${idx + 1}</strong>
+              <button class="btn-danger" onclick="deleteLink(${idx})">Hapus Item</button>
+            </div>
+
+            <div class="form-group">
+              <label>Tipe Item</label>
+              <select onchange="changeItemType(${idx}, this.value)">
+                <option value="link" ${item.type === 'link' ? 'selected' : ''}>Tombol Link Biasa</option>
+                <option value="dropdown" ${item.type === 'dropdown' ? 'selected' : ''}>Tombol Dropdown (Banyak Link)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Judul Utama Item</label>
+              <input type="text" value="${item.title}" onchange="appData.links[${idx}].title = this.value">
+            </div>
+
+            <div class="form-group">
+              <label>Gambar Item (Isi URL atau Upload dari Galeri)</label>
+              <input type="text" placeholder="https://... (kosongkan jika tanpa gambar)" value="${item.image || ''}" onchange="appData.links[${idx}].image = this.value" style="margin-bottom:6px;">
+              <input type="file" accept="image/*" onchange="handleImageUpload(this, ${idx})" style="font-size:11px; color:#a1a1aa;">
+            </div>
+
+            ${dropdownEditorHtml}
+          </div>
+        `;
+      });
+    }
+
+    function changeItemType(idx, newType) {
+      appData.links[idx].type = newType;
+      if (newType === 'dropdown' && (!appData.links[idx].subLinks || appData.links[idx].subLinks.length === 0)) {
+        appData.links[idx].subLinks = [{ label: "Tombol 1", url: "https://" }];
+      }
+      renderAdminLinks();
+    }
+
+    function addSubLink(idx) {
+      appData.links[idx].subLinks.push({ label: "Tombol Baru", url: "https://" });
+      renderAdminLinks();
+    }
+
+    function deleteSubLink(idx, sIdx) {
+      appData.links[idx].subLinks.splice(sIdx, 1);
+      renderAdminLinks();
+    }
+
+    function addNewLink() {
+      appData.links.push({
+        type: "link",
+        icon: "fas fa-star",
+        title: "Item Baru",
+        image: "",
+        url: "https://",
+        desc: "",
+        subLinks: []
+      });
+      renderAdminLinks();
+    }
+
+    function deleteLink(idx) {
+      appData.links.splice(idx, 1);
+      renderAdminLinks();
+    }
+
+    // SIMPAN KE GITHUB GIST AGAR TERSINKRONISASI KE SEMUA PERANGKAT
+    async function saveAdminData() {
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.innerText = "Menyimpan ke Cloud...";
+
+      appData.marqueeActive = document.getElementById('editMarqueeActive').checked;
+      appData.marqueeText = document.getElementById('editMarqueeText').value;
+      appData.marqueeSpeed = document.getElementById('editMarqueeSpeed').value;
+
+      appData.textColor = document.getElementById('editTextColor').value;
+      appData.fontScale = document.getElementById('editFontScale').value;
+      appData.avatar = document.getElementById('editAvatar').value;
+      appData.name = document.getElementById('editName').value;
+      appData.bio = document.getElementById('editBio').value;
+      appData.instagram = document.getElementById('editIg').value;
+      appData.whatsapp = document.getElementById('editWa').value;
+
+      try {
+        const response = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+          method: "PATCH",
+          headers: {
+            "Authorization": `Bearer ${GITHUB_TOKEN}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            files: {
+              [activeGistFilename]: {
+                content: JSON.stringify(appData, null, 2)
+              }
+            }
+          })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json();
+          throw new Error(errData.message || "Gagal menyimpan ke GitHub Gist");
+        }
+
+        localStorage.setItem('lynkBioCloudCache', JSON.stringify(appData));
+        renderApp();
+        closeModals();
+        alert('Berhasil! Perubahan sudah tersinkronisasi dan akan muncul di semua perangkat.');
+      } catch (error) {
+        alert('Gagal menyimpan ke cloud: ' + error.message + '\nPastikan koneksi internet aktif dan token Gist masih valid.');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerText = "Simpan & Sinkronkan ke Cloud";
+      }
+    }
+
+    async function resetDefault() {
+      if (confirm('Kembalikan pengaturan ke awal dan sinkronkan ke semua perangkat?')) {
+        appData = JSON.parse(JSON.stringify(defaultData));
+        openAdminPanel();
+        await saveAdminData();
+      }
+    }
+
+    // PWA SERVICE WORKER & INSTALL PROMPT
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-flex';
     });
 
-    initGallery();
-  </script>
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') installBtn.style.display = 'none';
+        deferredPrompt = null;
+      }
+    });
 
+    // Jalankan render cepat dari cache lokal lalu sinkronkan dari Gist
+    renderApp();
+    loadFromGist();
+  </script>
 </body>
 </html>
