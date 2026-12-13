@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Moodboard & Galeri</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #faf9f6;
+      --surface-color: #ffffff;
+      --text-color: #222222;
+      --muted-color: #71717a;
+      --accent-color: #18181b;
+      --border-color: #e4e4e7;
+      --card-radius: 16px;
+      --gap: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      padding: 36px 20px 60px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 28px auto;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--muted-color);
+    }
+
+    /* Baris Filter Kategori (Nama Folder) */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 1100px;
+      margin: 0 auto 32px auto;
+    }
+
+    .filter-btn {
+      background-color: var(--surface-color);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-btn:hover {
+      background-color: #f4f4f5;
+      transform: translateY(-1px);
+    }
+
+    .filter-btn.active {
+      background-color: var(--accent-color);
+      color: #ffffff;
+      border-color: var(--accent-color);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .filter-count {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      font-weight: 500;
+    }
+
+    /* Section Header Per Folder */
+    .folder-section {
+      max-width: 1320px;
+      margin: 0 auto 44px auto;
+    }
+
+    .folder-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .folder-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .folder-header span {
+      font-size: 0.82rem;
+      color: var(--muted-color);
+    }
+
+    /* Tata Letak Masonry Ala Pinterest */
+    .masonry-grid {
+      column-count: 4;
+      column-gap: var(--gap);
+    }
+
+    @media (max-width: 1024px) {
+      .masonry-grid { column-count: 3; }
+    }
+
+    @media (max-width: 768px) {
+      .masonry-grid { column-count: 2; column-gap: 12px; }
+    }
+
+    /* Kartu Foto */
+    .pin-item {
+      break-inside: avoid;
+      margin-bottom: var(--gap);
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      position: relative;
+      background-color: #eae8e3;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      cursor: zoom-in;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    @media (max-width: 768px) {
+      .pin-item { margin-bottom: 12px; border-radius: 12px; }
+    }
+
+    .pin-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+    }
+
+    .pin-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.5s ease, filter 0.3s ease;
+    }
+
+    .pin-item:hover img {
+      transform: scale(1.03);
+      filter: brightness(0.95);
+    }
+
+    /* Overlay Nama Folder & Judul */
+    .pin-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 45%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+    }
+
+    .pin-item:hover .pin-overlay {
+      opacity: 1;
+    }
+
+    .pin-badge {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .pin-title {
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Loader */
+    #loader {
+      text-align: center;
+      padding: 60px 0;
+      color: var(--muted-color);
+      font-size: 0.95rem;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 18, 0.9);
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 24px;
+      cursor: zoom-out;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .lightbox.active {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 82vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      margin-top: 14px;
+      color: #f4f4f5;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Visual Moodboard</h1>
+    <p>Koleksi momen terkelompok berdasarkan album</p>
+  </header>
+
+  <div class="filter-bar" id="filter-bar"></div>
+  <div id="loader">Memuat album dan foto...</div>
+  <div id="gallery-container"></div>
+
+  <!-- Lightbox Preview -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="Preview">
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxxVs7iq1ukUubzoMtOqXauih-VMxkx3p13o_iDtGP6wwiYNhe1i2Dk3HsTSeSHjHoVqQ/exec';
+
+    let allAlbums = [];
+    let activeFilter = 'ALL';
+
+    const filterBar = document.getElementById('filter-bar');
+    const galleryContainer = document.getElementById('gallery-container');
+    const loader = document.getElementById('loader');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+
+    async function initGallery() {
+      try {
+        const response = await fetch(WEB_APP_URL);
+        const data = await response.json();
+
+        if (!Array.isArray(data) || data.length === 0) {
+          loader.innerText = 'Tidak ada subfolder atau foto ditemukan.';
+          return;
+        }
+
+        allAlbums = data;
+        loader.style.display = 'none';
+
+        renderFilters();
+        renderGallery('ALL');
+      } catch (err) {
+        loader.innerText = 'Gagal memuat galeri. Pastikan akses Web App di-set ke "Siapa saja / Anyone" dan folder Drive bisa dilihat siapa saja yang punya link.';
+        console.error(err);
+      }
+    }
+
+    function renderFilters() {
+      filterBar.innerHTML = '';
+      const totalPhotos = allAlbums.reduce((sum, album) => sum + album.photos.length, 0);
+
+      const allBtn = createFilterButton('ALL', 'Semua', totalPhotos);
+      filterBar.appendChild(allBtn);
+
+      allAlbums.forEach(album => {
+        const btn = createFilterButton(album.folder, album.folder, album.photos.length);
+        filterBar.appendChild(btn);
+      });
+    }
+
+    function createFilterButton(filterKey, label, count) {
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn' + (activeFilter === filterKey ? ' active' : '');
+      btn.innerHTML = `${label} <span class="filter-count">(${count})</span>`;
+      btn.onclick = () => {
+        activeFilter = filterKey;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGallery(filterKey);
+      };
+      return btn;
+    }
+
+    function renderGallery(filter) {
+      galleryContainer.innerHTML = '';
+
+      const albumsToRender = filter === 'ALL'
+        ? allAlbums
+        : allAlbums.filter(album => album.folder === filter);
+
+      albumsToRender.forEach(album => {
+        const section = document.createElement('section');
+        section.className = 'folder-section';
+
+        const header = document.createElement('div');
+        header.className = 'folder-header';
+        header.innerHTML = `
+          <h2>${album.folder}</h2>
+          <span>${album.photos.length} foto</span>
+        `;
+        section.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'masonry-grid';
+
+        album.photos.forEach(photo => {
+          const thumbUrl = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w800`;
+          const fullUrl = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w1600`;
+          const cleanName = photo.name.replace(/\.[^/.]+$/, "");
+
+          const card = document.createElement('div');
+          card.className = 'pin-item';
+          card.onclick = () => openLightbox(fullUrl, `${album.folder} — ${cleanName}`);
+
+          card.innerHTML = `
+            <img src="${thumbUrl}" alt="${cleanName}" loading="lazy">
+            <div class="pin-overlay">
+              <span class="pin-badge">${album.folder}</span>
+              <span class="pin-title">${cleanName}</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        galleryContainer.appendChild(section);
+      });
+    }
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxCaption.innerText = caption;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      lightboxImg.src = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    initGallery();
+  </script>
+
+</body>
+</html>
