@@ -166,7 +166,6 @@
       filter: brightness(0.95);
     }
 
-    /* Indikator Play di Tengah Kartu Video */
     .video-play-icon {
       position: absolute;
       top: 50%;
@@ -248,17 +247,18 @@
       font-size: 0.95rem;
     }
 
+    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(18, 18, 18, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(12, 12, 14, 0.94);
+      backdrop-filter: blur(12px);
       display: none;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
       z-index: 1000;
-      padding: 20px 24px 28px;
+      padding: 14px 16px 20px;
       animation: fadeIn 0.2s ease;
     }
 
@@ -268,80 +268,95 @@
 
     .lightbox-topbar {
       width: 100%;
-      max-width: 1320px;
+      max-width: 1120px;
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       z-index: 1010;
+      flex-shrink: 0;
     }
 
     .lightbox-btn {
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(8px);
       border-radius: 999px;
-      padding: 8px 16px;
+      padding: 6px 14px;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: background 0.2s ease, transform 0.2s ease;
     }
 
     .lightbox-btn:hover {
-      background: rgba(255, 255, 255, 0.26);
-      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.25);
     }
 
     .lightbox-close-btn {
-      width: 40px;
-      height: 40px;
+      width: 34px;
+      height: 34px;
       padding: 0;
       justify-content: center;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       line-height: 1;
     }
 
     .lightbox-stage {
       flex: 1;
       width: 100%;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 12px 0;
-      overflow: hidden;
+      padding: 8px 0;
     }
 
     .lightbox img {
-      max-width: 92vw;
+      max-width: 94vw;
       max-height: 78vh;
-      border-radius: 12px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
       object-fit: contain;
     }
 
+    /* Frame Video Adaptif: Lanskap (default) vs Potret */
     .lightbox iframe {
-      width: min(92vw, 960px);
-      height: min(74vh, 540px);
+      width: min(92vw, 920px);
+      aspect-ratio: 16 / 9;
+      max-height: 74vh;
+      height: auto;
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       background: #000000;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .lightbox.is-portrait-video iframe {
+      width: auto;
+      height: min(76vh, 680px);
+      max-width: 90vw;
+      aspect-ratio: 9 / 16;
     }
 
     .lightbox-caption {
-      margin-top: 14px;
-      color: #f4f4f5;
-      font-size: 0.9rem;
+      margin-top: 10px;
+      color: #e4e4e7;
+      font-size: 0.82rem;
       font-weight: 500;
       text-align: center;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
 
     @keyframes fadeIn {
@@ -353,8 +368,8 @@
 <body>
 
   <header>
-    <h1>Galeri VanMay</h1>
-    <p>Koleksi foto & video terkelompok berdasarkan album</p>
+    <h1>Galeri Van May</h1>
+    <p>Koleksi foto &amp; video terkelompok berdasarkan album</p>
   </header>
 
   <div class="filter-bar" id="filter-bar"></div>
@@ -462,7 +477,7 @@
         const grid = document.createElement('div');
         grid.className = 'masonry-grid';
 
-        album.photos.forEach(item => {
+        album.photos.forEach((item, idx) => {
           const isVideo = item.type === 'video';
           const thumbUrl = `https://drive.google.com/thumbnail?id=${item.id}&sz=w800`;
           const fullUrl = isVideo
@@ -470,19 +485,25 @@
             : `https://lh3.googleusercontent.com/d/${item.id}`;
           const downloadUrl = `https://drive.google.com/uc?export=download&id=${item.id}`;
           const cleanName = item.name.replace(/\.[^/.]+$/, "");
+          const imgId = `thumb-img-${album.folder.replace(/\W+/g, '')}-${idx}`;
 
           const card = document.createElement('div');
           card.className = 'pin-item' + (isVideo ? ' is-video' : '');
-          card.onclick = () => openLightbox({
-            isVideo: isVideo,
-            src: fullUrl,
-            downloadHref: downloadUrl,
-            filename: item.name,
-            caption: `${album.folder} — ${cleanName}`
-          });
+          card.onclick = () => {
+            const thumbEl = document.getElementById(imgId);
+            const isPortrait = thumbEl && thumbEl.naturalHeight > thumbEl.naturalWidth;
+            openLightbox({
+              isVideo: isVideo,
+              isPortrait: isPortrait,
+              src: fullUrl,
+              downloadHref: downloadUrl,
+              filename: item.name,
+              caption: `${album.folder} — ${cleanName}`
+            });
+          };
 
           card.innerHTML = `
-            <img src="${thumbUrl}" alt="${cleanName}" loading="lazy">
+            <img id="${imgId}" src="${thumbUrl}" alt="${cleanName}" loading="lazy">
             ${isVideo ? '<div class="video-play-icon">&#9654;</div>' : ''}
             <div class="pin-overlay">
               <div class="pin-badges">
@@ -500,10 +521,11 @@
       });
     }
 
-    function openLightbox({ isVideo, src, downloadHref, filename, caption }) {
+    function openLightbox({ isVideo, isPortrait, src, downloadHref, filename, caption }) {
       lightboxDownload.href = downloadHref;
       lightboxDownload.setAttribute('download', filename || (isVideo ? 'video.mp4' : 'foto.jpg'));
       lightboxCaption.innerText = caption;
+      lightbox.classList.toggle('is-portrait-video', Boolean(isVideo && isPortrait));
 
       if (isVideo) {
         lightboxImg.style.display = 'none';
@@ -527,7 +549,7 @@
     }
 
     function closeLightbox() {
-      lightbox.classList.remove('active');
+      lightbox.classList.remove('active', 'is-portrait-video');
       lightboxImg.src = '';
       lightboxImg.style.display = 'none';
       lightboxVideo.src = '';
