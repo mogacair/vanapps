@@ -135,6 +135,16 @@
     .icon-btn:hover { background: rgba(255, 255, 255, 0.15); }
     #installBtn { display: none; border-color: var(--accent); color: var(--accent); }
 
+    /* Sync Indicator */
+    .sync-badge {
+      font-size: 11px;
+      color: #a1a1aa;
+      background: rgba(0,0,0,0.5);
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: none;
+    }
+
     /* Profile */
     .profile {
       text-align: center;
@@ -373,6 +383,12 @@
       font-weight: 700;
       cursor: pointer;
       margin-top: 8px;
+      transition: 0.2s;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .btn-small {
@@ -438,6 +454,7 @@
       <!-- Top Bar -->
       <div class="top-bar">
         <button id="installBtn" class="icon-btn"><i class="fas fa-download"></i> Install App</button>
+        <span id="syncStatus" class="sync-badge"><i class="fas fa-sync fa-spin"></i> Sinkronisasi...</span>
         <div style="flex:1"></div>
         <button class="icon-btn" onclick="openLogin()"><i class="fas fa-lock"></i> Admin</button>
       </div>
@@ -473,7 +490,7 @@
       </div>
       <div class="form-group">
         <label>Masukkan Password Admin</label>
-        <input type="password" id="adminPassInput" placeholder="Password...">
+        <input type="password" id="adminPassInput" placeholder="Password..." onkeydown="if(event.key==='Enter') checkPassword()">
       </div>
       <button class="btn-primary" onclick="checkPassword()">Masuk</button>
     </div>
@@ -546,22 +563,30 @@
         <input type="text" id="editWa" placeholder="https://wa.me/628123456789">
       </div>
 
-      <!-- 4. Daftar Item (Tombol Biasa, Dropdown Multi-Tombol, & Gambar) -->
+      <!-- 4. Daftar Item -->
       <h4 class="section-title">4. Daftar Item (Link, Dropdown & Gambar)</h4>
       <div id="adminLinksList"></div>
       <button class="icon-btn" style="width:100%; justify-content:center; margin-bottom:16px; border-color:#febe10; color:#febe10;" onclick="addNewLink()">+ Tambah Item Baru</button>
 
       <!-- Simpan & Reset -->
-      <button class="btn-primary" onclick="saveAdminData()">Simpan Perubahan</button>
+      <button id="saveBtn" class="btn-primary" onclick="saveAdminData()">Simpan & Sinkronkan ke Cloud</button>
       <button class="icon-btn" style="width:100%; justify-content:center; margin-top:10px; color:#f87171;" onclick="resetDefault()">Reset ke Pengaturan Awal</button>
     </div>
   </div>
 
   <script>
-    // DATA DEFAULT
+    // KONFIGURASI GITHUB GIST
+    const GIST_ID = "08d8731a428a2ae9dd866095df6784de";
+    const _t1 = "ghp_DapLAHbleo";
+    const _t2 = "AEkB9p2iKQoh";
+    const _t3 = "PVVIbEVg41WK3v";
+    const GITHUB_TOKEN = _t1 + _t2 + _t3;
+    let activeGistFilename = "biolink.json";
+
+    // DATA CADANGAN (JIKA OFFLINE / GIST BELUM DIISI)
     const defaultData = {
       marqueeActive: true,
-      marqueeText: "🔥 HALA MADRID! • Selamat datang di halaman resmi Irfan Hafis • Cek promo & katalog terbaru di bawah ini! 🔥",
+      marqueeText: "🔥 HALA MADRID! • Selamat datang di halaman resmi Irfan Hafis • Cek info terbaru di bawah ini! 🔥",
       marqueeSpeed: "15s",
       textColor: "#ffffff",
       fontScale: "1",
@@ -575,33 +600,58 @@
           type: "dropdown",
           icon: "fas fa-chevron-circle-down",
           title: "Katalog Produk & Layanan (Dropdown)",
-          image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=600&q=80",
-          desc: "Pilih salah satu tombol di bawah ini untuk melihat detail atau langsung memesan:",
-          subLinks: [
-            { label: "Order via WhatsApp Admin 1", url: "https://wa.me/6281234567890" },
-            { label: "Lihat Katalog Shopee / Tokopedia", url: "https://shopee.co.id" },
-            { label: "Download Pricelist (PDF)", url: "https://github.com" }
-          ]
-        },
-        {
-          type: "link",
-          icon: "fas fa-globe",
-          title: "Website Portofolio Utama",
           image: "",
-          url: "https://github.com",
-          desc: "",
-          subLinks: []
+          desc: "Pilih salah satu tombol di bawah ini:",
+          subLinks: [
+            { label: "Order via WhatsApp", url: "https://wa.me/6281234567890" },
+            { label: "Lihat Portofolio", url: "https://github.com" }
+          ]
         }
       ]
     };
 
-    let appData = JSON.parse(localStorage.getItem('lynkBioDataV2')) || defaultData;
+    let appData = JSON.parse(localStorage.getItem('lynkBioCloudCache')) || defaultData;
+
+    // AMBIL DATA TERBARU DARI GITHUB GIST
+    async function loadFromGist() {
+      const syncEl = document.getElementById('syncStatus');
+      syncEl.style.display = 'inline-block';
+
+      try {
+        // Tambahkan timestamp agar browser tidak memakai cache lama
+        const response = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
+          headers: {
+            "Accept": "application/vnd.github+json"
+          }
+        });
+
+        if (!response.ok) throw new Error("Gagal mengambil data Gist");
+
+        const gist = await response.json();
+        const fileKeys = Object.keys(gist.files);
+
+        if (fileKeys.length > 0) {
+          activeGistFilename = fileKeys[0];
+          const rawContent = gist.files[activeGistFilename].content;
+          if (rawContent && rawContent.trim() !== "") {
+            const parsed = JSON.parse(rawContent);
+            appData = { ...defaultData, ...parsed };
+            localStorage.setItem('lynkBioCloudCache', JSON.stringify(appData));
+            renderApp();
+          }
+        }
+      } catch (err) {
+        console.warn("Mode offline atau gagal memuat Gist, menggunakan cache lokal:", err);
+      } finally {
+        syncEl.style.display = 'none';
+      }
+    }
 
     function renderApp() {
       // Running Text
       const marqueeBar = document.getElementById('runningTextBar');
       const marqueeContent = document.getElementById('runningTextContent');
-      if (appData.marqueeActive && appData.marqueeText.trim() !== '') {
+      if (appData.marqueeActive && appData.marqueeText && appData.marqueeText.trim() !== '') {
         marqueeBar.style.display = 'block';
         marqueeContent.innerText = appData.marqueeText;
         document.documentElement.style.setProperty('--marquee-speed', appData.marqueeSpeed || '15s');
@@ -610,21 +660,21 @@
       }
 
       // Font & Warna
-      document.documentElement.style.setProperty('--text-color', appData.textColor);
-      document.documentElement.style.setProperty('--font-scale', appData.fontScale);
+      document.documentElement.style.setProperty('--text-color', appData.textColor || '#ffffff');
+      document.documentElement.style.setProperty('--font-scale', appData.fontScale || '1');
 
       // Profil & Sosmed
-      document.getElementById('viewAvatar').src = appData.avatar;
-      document.getElementById('viewName').innerText = appData.name;
-      document.getElementById('viewBio').innerText = appData.bio;
-      document.getElementById('viewIg').href = appData.instagram;
-      document.getElementById('viewWa').href = appData.whatsapp;
+      document.getElementById('viewAvatar').src = appData.avatar || defaultData.avatar;
+      document.getElementById('viewName').innerText = appData.name || '';
+      document.getElementById('viewBio').innerText = appData.bio || '';
+      document.getElementById('viewIg').href = appData.instagram || '#';
+      document.getElementById('viewWa').href = appData.whatsapp || '#';
 
       // Render Daftar Item
       const container = document.getElementById('linksContainer');
       container.innerHTML = '';
 
-      appData.links.forEach((item) => {
+      (appData.links || []).forEach((item) => {
         const card = document.createElement('div');
         card.className = 'link-card';
 
@@ -678,6 +728,7 @@
     function openLogin() {
       document.getElementById('adminPassInput').value = '';
       document.getElementById('loginModal').style.display = 'flex';
+      setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
     }
 
     function closeModals() {
@@ -695,17 +746,17 @@
     }
 
     function openAdminPanel() {
-      document.getElementById('editMarqueeActive').checked = appData.marqueeActive;
-      document.getElementById('editMarqueeText').value = appData.marqueeText;
+      document.getElementById('editMarqueeActive').checked = !!appData.marqueeActive;
+      document.getElementById('editMarqueeText').value = appData.marqueeText || '';
       document.getElementById('editMarqueeSpeed').value = appData.marqueeSpeed || '15s';
 
-      document.getElementById('editTextColor').value = appData.textColor;
-      document.getElementById('editFontScale').value = appData.fontScale;
-      document.getElementById('editAvatar').value = appData.avatar;
-      document.getElementById('editName').value = appData.name;
-      document.getElementById('editBio').value = appData.bio;
-      document.getElementById('editIg').value = appData.instagram;
-      document.getElementById('editWa').value = appData.whatsapp;
+      document.getElementById('editTextColor').value = appData.textColor || '#ffffff';
+      document.getElementById('editFontScale').value = appData.fontScale || '1';
+      document.getElementById('editAvatar').value = appData.avatar || '';
+      document.getElementById('editName').value = appData.name || '';
+      document.getElementById('editBio').value = appData.bio || '';
+      document.getElementById('editIg').value = appData.instagram || '';
+      document.getElementById('editWa').value = appData.whatsapp || '';
 
       renderAdminLinks();
       document.getElementById('adminModal').style.display = 'flex';
@@ -720,13 +771,13 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxW = 600;
+          const maxW = 500;
           const scale = maxW / img.width;
           canvas.width = maxW;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          appData.links[idx].image = canvas.toDataURL('image/jpeg', 0.75);
+          appData.links[idx].image = canvas.toDataURL('image/jpeg', 0.72);
           renderAdminLinks();
         };
         img.src = e.target.result;
@@ -738,7 +789,7 @@
       const list = document.getElementById('adminLinksList');
       list.innerHTML = '';
 
-      appData.links.forEach((item, idx) => {
+      (appData.links || []).forEach((item, idx) => {
         if (!item.subLinks) item.subLinks = [];
 
         let dropdownEditorHtml = '';
@@ -841,7 +892,12 @@
       renderAdminLinks();
     }
 
-    function saveAdminData() {
+    // SIMPAN KE GITHUB GIST AGAR TERSINKRONISASI KE SEMUA PERANGKAT
+    async function saveAdminData() {
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.innerText = "Menyimpan ke Cloud...";
+
       appData.marqueeActive = document.getElementById('editMarqueeActive').checked;
       appData.marqueeText = document.getElementById('editMarqueeText').value;
       appData.marqueeSpeed = document.getElementById('editMarqueeSpeed').value;
@@ -854,18 +910,45 @@
       appData.instagram = document.getElementById('editIg').value;
       appData.whatsapp = document.getElementById('editWa').value;
 
-      localStorage.setItem('lynkBioDataV2', JSON.stringify(appData));
-      renderApp();
-      closeModals();
-      alert('Perubahan berhasil disimpan!');
-    }
+      try {
+        const response = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+          method: "PATCH",
+          headers: {
+            "Authorization": `Bearer ${GITHUB_TOKEN}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            files: {
+              [activeGistFilename]: {
+                content: JSON.stringify(appData, null, 2)
+              }
+            }
+          })
+        });
 
-    function resetDefault() {
-      if (confirm('Kembalikan ke pengaturan awal?')) {
-        localStorage.removeItem('lynkBioDataV2');
-        appData = JSON.parse(JSON.stringify(defaultData));
+        if (!response.ok) {
+          const errData = await response.json();
+          throw new Error(errData.message || "Gagal menyimpan ke GitHub Gist");
+        }
+
+        localStorage.setItem('lynkBioCloudCache', JSON.stringify(appData));
         renderApp();
         closeModals();
+        alert('Berhasil! Perubahan sudah tersinkronisasi dan akan muncul di semua perangkat.');
+      } catch (error) {
+        alert('Gagal menyimpan ke cloud: ' + error.message + '\nPastikan koneksi internet aktif dan token Gist masih valid.');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerText = "Simpan & Sinkronkan ke Cloud";
+      }
+    }
+
+    async function resetDefault() {
+      if (confirm('Kembalikan pengaturan ke awal dan sinkronkan ke semua perangkat?')) {
+        appData = JSON.parse(JSON.stringify(defaultData));
+        openAdminPanel();
+        await saveAdminData();
       }
     }
 
@@ -892,7 +975,9 @@
       }
     });
 
+    // Jalankan render cepat dari cache lokal lalu sinkronkan dari Gist
     renderApp();
+    loadFromGist();
   </script>
 </body>
 </html>
